@@ -1,0 +1,44 @@
+name: MERN CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # 1. CONTINUOUS INTEGRATION (Test & Build)
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install & Test Backend
+        working-directory: ./server
+        run: |
+          npm ci
+          npm test
+
+      - name: Install & Build Frontend
+        working-directory: ./client
+        run: |
+          npm ci
+          npm run build
+
+  # 2. CONTINUOUS DEPLOYMENT (Runs ONLY if CI passes on main)
+  cd:
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render Backend Deploy
+        run: curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
+
+      - name: Trigger Vercel Frontend Deploy
+        run: curl -f -X POST "${{ secrets.VERCEL_DEPLOY_HOOK }}"
