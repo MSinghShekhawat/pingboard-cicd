@@ -29,7 +29,7 @@ export default function App() {
     <main style={{ maxWidth: 480, margin: "4rem auto", fontFamily: "sans-serif" }}>
       <h1>PingBoard <small>v1.0</small></h1>
       <form onSubmit={addNote} style={{ display: "flex", gap: 8 }}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Drop note..." style={{ flex: 1, padding: 8 }} />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Drop a note..." style={{ flex: 1, padding: 8 }} />
         <button type="submit">Post</button>
       </form>
       <ul>
